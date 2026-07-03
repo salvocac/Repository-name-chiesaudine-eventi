@@ -20,10 +20,8 @@
   --asphalt-800:#21252c;
   --asphalt-700:#2b303a;
   --signal-amber:#f2a93b;
-  --signal-amber-ink:#7a4c0c;
   --route-teal:#2fa88f;
   --lane-cream:#edeae0;
-  --dusk-slate:#8791a1;
   --dusk-slate-ink:#4a5568;
 
   --bg: var(--asphalt-950);
@@ -39,21 +37,18 @@
 }
 
 :root[data-theme="light"]{
-  --bg:#eceee6;
+  --bg:#e4e6de;
   --surface:#ffffff;
   --surface-2:#f4f2ea;
   --ink:#1c1e22;
   --ink-dim:#565c66;
   --line:#d8d6cb;
-  --accent: var(--signal-amber);
-  --accent-ink:#1a1206;
-  --accent2: var(--route-teal);
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: light){
   :root:not([data-theme="dark"]){
-    --bg:#eceee6;
+    --bg:#e4e6de;
     --surface:#ffffff;
     --surface-2:#f4f2ea;
     --ink:#1c1e22;
@@ -65,7 +60,7 @@
 
 *{ box-sizing:border-box; }
 html,body{
-  margin:0; padding:0; height:100%;
+  margin:0; padding:0;
   background: var(--bg);
   color: var(--ink);
   font-family: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
@@ -73,36 +68,44 @@ html,body{
   overflow-x:hidden;
 }
 
-.stage{
-  min-height:100vh;
+.reel{
   display:flex;
   flex-direction:column;
   align-items:center;
-  justify-content:center;
-  gap:18px;
-  padding:28px 16px 20px;
+  gap: 36px;
+  padding: 40px 16px 64px;
+  counter-reset: slide;
 }
 
-.deck{
+.hint{
+  font-size:12px; color: var(--ink-dim); text-align:center; max-width:640px; opacity:.8;
+  margin: 0 auto 4px;
+}
+
+.slide{
+  counter-increment: slide;
   position:relative;
   width:min(100%, 1180px);
   aspect-ratio:16/9;
   border-radius:14px;
-  overflow:hidden;
   background: var(--surface);
   border:1px solid var(--line);
-  box-shadow: 0 30px 60px -30px rgba(0,0,0,.55);
+  box-shadow: 0 30px 60px -30px rgba(0,0,0,.5);
+  padding: clamp(24px,4.2vw,64px) clamp(28px,5.5vw,76px);
+  display:flex;
+  flex-direction:column;
+  scroll-margin-top: 24px;
 }
 
-.slide{
-  position:absolute; inset:0;
-  display:none;
-  padding: clamp(24px,4.2vw,64px) clamp(28px,5.5vw,76px);
-  flex-direction:column;
+.slide::after{
+  content: "N. " counter(slide);
+  position:absolute;
+  top: 18px; right: 22px;
+  font-family:'Oswald', Arial, sans-serif;
+  font-weight:600; letter-spacing:.08em;
+  font-size:12px; color: var(--ink-dim);
+  font-variant-numeric:tabular-nums;
 }
-.slide.active{ display:flex; animation: rise .38s ease; }
-@keyframes rise{ from{ opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
-@media (prefers-reduced-motion: reduce){ .slide.active{ animation:none; } }
 
 .eyebrow{
   font-family:'Oswald', Arial, sans-serif;
@@ -126,7 +129,6 @@ h1.display{
   font-weight:700;
   text-transform:uppercase;
   letter-spacing:.02em;
-  font-stretch:condensed;
   font-size: clamp(46px,8.6vw,108px);
   line-height:.94;
   margin:.18em 0 0;
@@ -137,7 +139,6 @@ h2.display{
   font-family:'Oswald', Arial, sans-serif;
   font-weight:700;
   text-transform:uppercase;
-  font-stretch:condensed;
   letter-spacing:.01em;
   font-size: clamp(28px,4.6vw,52px);
   line-height:1.02;
@@ -158,83 +159,60 @@ p.lede{
   font-size: clamp(14px,1.55vw,19px);
   line-height:1.5;
   color: var(--ink-dim);
-  max-width:56ch;
+  max-width:58ch;
   margin:.7em 0 0;
 }
 
 .spacer{ flex:1; }
 
-/* --- country strip --- */
-.countries{
-  display:flex; flex-wrap:wrap; gap:10px;
-}
-.chip-flag{
-  font-family:'Oswald', Arial, sans-serif;
-  font-weight:600;
-  letter-spacing:.06em;
-  font-size:13px;
-  padding:7px 12px;
-  border-radius:7px;
-  border:1px solid var(--line);
-  background: var(--surface-2);
-  color: var(--ink-dim);
-}
-.chip-flag.home{ border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface-2)); }
-
-/* --- title slide layout --- */
-.slide.title-slide{ justify-content:center; align-items:flex-start; }
-.mark{
-  display:flex; align-items:center; gap:14px;
-  margin-bottom:6px;
-}
-.mark-badge{
-  width:46px; height:46px; border-radius:10px;
-  background: var(--accent);
-  display:flex; align-items:center; justify-content:center;
-  font-family:'Oswald',Arial,sans-serif; font-weight:700; color:var(--accent-ink); font-size:20px;
+/* --- real country flags (simplified field colors) --- */
+.countries{ display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
+.flag{
+  width:38px; height:26px;
+  border-radius:3px;
+  overflow:hidden;
+  border:1px solid rgba(0,0,0,.25);
+  box-shadow: 0 1px 2px rgba(0,0,0,.25);
   flex:none;
+  display:flex;
 }
-.mark-label{
+.flag span{ flex:1; }
+.flag.vert{ flex-direction:row; }
+.flag.horiz{ flex-direction:column; }
+.flag-wrap{ display:flex; flex-direction:column; align-items:center; gap:5px; }
+.flag-label{ font-family:'Oswald',Arial,sans-serif; font-size:11px; letter-spacing:.06em; color:var(--ink-dim); }
+
+/* IT */ .it-1{background:#008C45} .it-2{background:#F4F5F0} .it-3{background:#CD212A}
+/* SI */ .si-1{background:#fff} .si-2{background:#005CB9} .si-3{background:#D91E30}
+/* AT */ .at-1{background:#ED2939} .at-2{background:#fff} .at-3{background:#ED2939}
+/* DE */ .de-1{background:#000} .de-2{background:#DD0000} .de-3{background:#FFCE00}
+/* FR */ .fr-1{background:#0055A4} .fr-2{background:#fff} .fr-3{background:#EF4135}
+/* ES */ .es-1{background:#AA151B} .es-2{background:#F1BF00; flex:2} .es-3{background:#AA151B}
+/* HR */ .hr-1{background:#FF0000} .hr-2{background:#fff} .hr-3{background:#171796}
+/* PL */ .pl-1{background:#fff} .pl-2{background:#DC143C}
+/* RO */ .ro-1{background:#002B7F} .ro-2{background:#FCD116} .ro-3{background:#CE1126}
+
+/* --- title lockup --- */
+.slide.title-slide{ justify-content:center; }
+.eyebrow-top{
   font-family:'Oswald',Arial,sans-serif; font-weight:600; letter-spacing:.18em;
   font-size:12px; color:var(--ink-dim); text-transform:uppercase;
 }
 
 /* --- feature grid --- */
-.grid{
-  display:grid; gap:12px;
-  margin-top: clamp(16px,2.4vw,28px);
-}
-.grid.cols-3{ grid-template-columns:repeat(3,1fr); }
-.grid.cols-4{ grid-template-columns:repeat(4,1fr); }
+.grid{ display:grid; gap:12px; margin-top: clamp(16px,2.4vw,28px); }
+.grid.cols-2{ grid-template-columns:repeat(2,1fr); }
 .card{
   background: var(--surface-2);
   border:1px solid var(--line);
   border-radius:10px;
-  padding: clamp(12px,1.6vw,18px);
+  padding: clamp(14px,1.8vw,20px);
 }
 .card h3{
-  font-family:'Oswald',Arial,sans-serif; font-size: clamp(14px,1.6vw,17px);
+  font-family:'Oswald',Arial,sans-serif; font-size: clamp(15px,1.7vw,18px);
   text-transform:uppercase; letter-spacing:.03em; margin:0 0 6px; color:var(--ink);
 }
-.card p{ margin:0; font-size: clamp(12.5px,1.35vw,14.5px); color:var(--ink-dim); line-height:1.42; }
-
-/* --- filter chips --- */
-.filters{ display:flex; flex-wrap:wrap; gap:9px; margin-top:8px; }
-.filter-chip{
-  font-size: clamp(12px,1.3vw,14px);
-  padding:8px 14px;
-  border-radius:999px;
-  border:1px solid var(--line);
-  color: var(--ink);
-  background: var(--surface-2);
-  white-space:nowrap;
-}
-.filter-chip.on{
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--accent-ink);
-  font-weight:600;
-}
+.card p{ margin:0; font-size: clamp(13px,1.4vw,15px); color:var(--ink-dim); line-height:1.45; }
 
 /* --- search mock --- */
 .search-mock{
@@ -253,11 +231,6 @@ p.lede{
   background: var(--accent2); color:#062420;
   display:flex;align-items:center;justify-content:center; font-size:14px; flex:none;
 }
-.suggest-row{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
-.suggest{
-  font-size:12.5px; padding:6px 12px; border-radius:999px;
-  border:1px dashed var(--line); color:var(--ink-dim);
-}
 
 /* --- route buttons --- */
 .route-row{ display:flex; flex-wrap:wrap; gap:10px; margin-top: clamp(16px,2.2vw,24px); }
@@ -269,264 +242,82 @@ p.lede{
   display:flex; align-items:center; gap:8px;
 }
 .route-btn.primary{ background:var(--accent2); border-color:var(--accent2); color:#062420; }
-
-/* --- toll bars --- */
-.tolls{ margin-top: clamp(16px,2.2vw,26px); display:flex; flex-direction:column; gap:10px; max-width:620px; }
-.toll-row{ display:grid; grid-template-columns:120px 1fr 60px; align-items:center; gap:12px; }
-.toll-row .label{ font-size:13px; color:var(--ink-dim); font-family:'Oswald',Arial,sans-serif; letter-spacing:.03em; text-transform:uppercase; }
-.toll-row .bar-track{ height:10px; background:var(--surface-2); border:1px solid var(--line); border-radius:6px; overflow:hidden; }
-.toll-row .bar-fill{ height:100%; background: var(--accent); border-radius:6px 0 0 6px; }
-.toll-row .val{ font-variant-numeric:tabular-nums; font-size:13px; color:var(--ink); text-align:right; }
-
-/* --- source list --- */
-.sources{ margin-top: clamp(16px,2.2vw,24px); display:flex; flex-direction:column; gap:10px; }
-.source-row{ display:grid; grid-template-columns: 190px 1fr; gap:16px; align-items:baseline; border-bottom:1px solid var(--line); padding-bottom:8px; }
-.source-row .name{ font-family:'Oswald',Arial,sans-serif; font-weight:600; font-size: clamp(13px,1.4vw,15.5px); color:var(--accent2); text-transform:uppercase; letter-spacing:.02em; }
-.source-row .what{ font-size: clamp(12.5px,1.35vw,14.5px); color:var(--ink-dim); }
-
-.badge-ok{
-  display:inline-flex; align-items:center; gap:6px;
-  font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase;
-  color: var(--accent); font-family:'Oswald',Arial,sans-serif;
-  margin-top:10px;
-}
-.badge-ok::before{ content:"— NON INVENTATO"; }
-
-/* --- nav / chrome --- */
-.controls{
-  width:min(100%,1180px);
-  display:flex; align-items:center; justify-content:space-between; gap:16px;
-}
-.mile{
-  font-family:'Oswald',Arial,sans-serif; font-weight:600; letter-spacing:.08em;
-  font-size:13px; color:var(--ink-dim); font-variant-numeric:tabular-nums;
-  background:var(--surface); border:1px solid var(--line); padding:8px 14px; border-radius:8px;
-  min-width:98px; text-align:center;
-}
-.navbtn{
-  font-family:'Oswald',Arial,sans-serif; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
-  font-size:13px; color:var(--ink); background:var(--surface); border:1px solid var(--line);
-  padding:10px 18px; border-radius:8px; cursor:pointer; display:flex; align-items:center; gap:8px;
-}
-.navbtn:hover{ border-color: var(--accent); color:var(--accent); }
-.navbtn:focus-visible, .dot:focus-visible{ outline:2px solid var(--accent2); outline-offset:2px; }
-
-.dots{ display:flex; gap:7px; }
-.dot{
-  width:9px; height:9px; border-radius:50%; border:1px solid var(--line);
-  background:transparent; padding:0; cursor:pointer;
-}
-.dot.on{ background: var(--accent); border-color: var(--accent); }
-
-.hint{
-  font-size:12px; color: var(--ink-dim); text-align:center; max-width:640px; opacity:.8;
-}
 </style>
 
-<div class="stage">
-  <div class="deck" id="deck" tabindex="0" aria-roledescription="presentazione" aria-label="GoRoad — presentazione">
+<div class="hint">Ogni pannello è in formato 16:9 — scorri per vedere tutte le slide, pronte per essere catturate ed esportate in video.</div>
+<div class="reel">
 
-    <section class="slide active title-slide">
-      <div class="mark">
-        <div class="mark-badge">G</div>
-        <div class="mark-label">Manuale d'uso · Versione 1.0 — Luglio 2026</div>
-      </div>
-      <h1 class="display">GoRoad</h1>
-      <div class="tagline">La strada vista da chi la vive.</div>
-      <p class="lede">L'app per autotrasportatori e camionisti: aree di sosta, carburante, servizi e informazioni affidabili lungo il percorso, in Italia e in altri 8 paesi europei.</p>
-      <div class="spacer"></div>
-      <div class="countries">
-        <span class="chip-flag home">IT</span>
-        <span class="chip-flag">SI</span>
-        <span class="chip-flag">AT</span>
-        <span class="chip-flag">DE</span>
-        <span class="chip-flag">FR</span>
-        <span class="chip-flag">ES</span>
-        <span class="chip-flag">HR</span>
-        <span class="chip-flag">PL</span>
-        <span class="chip-flag">RO</span>
-      </div>
-    </section>
+  <section class="slide title-slide">
+    <div class="eyebrow-top">Manuale d'uso · Versione 1.0 — Luglio 2026</div>
+    <h1 class="display">GoRoad</h1>
+    <div class="tagline">La strada vista da chi la vive.</div>
+    <p class="lede">L'app per autotrasportatori e camionisti: aree di sosta, carburante, servizi e informazioni affidabili lungo il percorso, in Italia e in altri 8 paesi europei.</p>
+    <div class="spacer"></div>
+  </section>
 
-    <section class="slide">
-      <div class="eyebrow">Per chi</div>
-      <h2 class="display">Fatta per chi guida per lavoro</h2>
-      <p class="lede">Autotrasportatori e camionisti che ogni giorno cercano aree di sosta sicure, distributori, servizi e informazioni affidabili lungo il percorso — non solo in Italia, ma attraverso i confini.</p>
-      <div class="grid cols-3">
-        <div class="card"><h3>Senza registrazione</h3><p>Consultare mappa e schede dei luoghi è libero e gratuito per tutti.</p></div>
-        <div class="card"><h3>Solo un nickname</h3><p>Serve una breve registrazione soltanto per scrivere recensioni o pubblicare foto.</p></div>
-        <div class="card"><h3>9 paesi europei</h3><p>Italia, Slovenia, Austria, Germania, Francia, Spagna, Croazia, Polonia, Romania.</p></div>
-      </div>
-    </section>
+  <section class="slide">
+    <div class="eyebrow">Per chi</div>
+    <h2 class="display">Fatta per chi guida per lavoro</h2>
+    <p class="lede">Autotrasportatori e camionisti che ogni giorno cercano aree di sosta sicure, distributori e servizi affidabili lungo il percorso — non solo in Italia, ma attraverso i confini.</p>
+    <div class="grid cols-2">
+      <div class="card"><h3>Senza registrazione</h3><p>Consultare mappa e schede dei luoghi è libero e gratuito per tutti.</p></div>
+      <div class="card"><h3>9 paesi europei</h3><p>Copertura in Italia e in altri 8 paesi, con pedaggi e risultati sempre aggiornati al paese scelto.</p></div>
+    </div>
+  </section>
 
-    <section class="slide">
-      <div class="eyebrow">Ricerca</div>
-      <h2 class="display">Cerca un luogo o un servizio</h2>
-      <p class="lede">Città, indirizzo o parola chiave — l'app riconosce cosa stai cercando. Oppure detta a voce con il microfono.</p>
-      <div class="search-mock">
-        <span class="icon">⌕</span>
-        <span class="txt">Cerca luogo o servizio…</span>
-        <span class="mic">🎙</span>
-      </div>
-      <div class="suggest-row">
-        <span class="suggest">docce</span>
-        <span class="suggest">gasolio</span>
-        <span class="suggest">ristorante</span>
-        <span class="suggest">wifi</span>
-        <span class="suggest">parcheggio</span>
-      </div>
-    </section>
+  <section class="slide">
+    <div class="eyebrow">Trova</div>
+    <h2 class="display">Cerca un luogo, anche a voce</h2>
+    <p class="lede">Città, indirizzo o parola chiave — "docce", "gasolio", "wifi" — oppure un tocco su "Vicino a me" per vedere subito cosa c'è entro 55&nbsp;km da dove ti trovi.</p>
+    <div class="search-mock">
+      <span class="icon">⌕</span>
+      <span class="txt">Cerca luogo o servizio…</span>
+      <span class="mic">🎙</span>
+    </div>
+  </section>
 
-    <section class="slide">
-      <div class="eyebrow">Filtri</div>
-      <h2 class="display">Undici filtri, una mappa su misura</h2>
-      <p class="lede">Cambia paese dal selettore bandiera: pedaggi e risultati si aggiornano da soli.</p>
-      <div class="filters">
-        <span class="filter-chip on">Autostrada</span>
-        <span class="filter-chip">Sicure</span>
-        <span class="filter-chip">Riposo</span>
-        <span class="filter-chip on">Docce</span>
-        <span class="filter-chip">Ristorante</span>
-        <span class="filter-chip on">Carburante</span>
-        <span class="filter-chip">Colonnine</span>
-        <span class="filter-chip">Prezzo MIMIT</span>
-        <span class="filter-chip">UTA / Mastercard / Visa</span>
-        <span class="filter-chip on">Wi-Fi</span>
-        <span class="filter-chip">Posti liberi</span>
-      </div>
-    </section>
+  <section class="slide">
+    <div class="eyebrow">Pianifica</div>
+    <h2 class="display">Un percorso, con i costi già chiari</h2>
+    <p class="lede">GoRoad calcola il tragitto e mostra le aree di servizio lungo la strada, con pedaggi stimati per auto e camion — così sai già cosa aspettarti prima di partire.</p>
+    <div class="route-row">
+      <span class="route-btn primary">↗ Naviga</span>
+      <span class="route-btn">€ Traffico e spese</span>
+    </div>
+  </section>
 
-    <section class="slide">
-      <div class="eyebrow">Posizione</div>
-      <h2 class="display">Vicino a me, in 55&nbsp;km</h2>
-      <p class="lede">Un tocco per vedere aree e docce entro 55 km da dove ti trovi — oppure cerca intorno a una località scritta a mano, senza condividere la posizione.</p>
-      <div class="route-row">
-        <span class="route-btn primary">📍 Vicino a me</span>
-        <span class="route-btn">🚿 Docce vicino a me</span>
-      </div>
-    </section>
+  <section class="slide">
+    <div class="eyebrow">Fiducia</div>
+    <h2 class="display">Dati onesti, scritti da chi guida</h2>
+    <p class="lede">Le recensioni sono di altri autisti. Quando un'informazione non è ancora confermata, GoRoad lo dice chiaramente invece di inventarla.</p>
+    <div class="grid cols-2">
+      <div class="card"><h3>Community di autisti</h3><p>Posti camion, docce, sicurezza, prezzo diesel — valutati da chi ci è passato davvero.</p></div>
+      <div class="card"><h3>"Da verificare"</h3><p>Se un dato non è confermato da nessuno, l'app lo segnala così anziché mostrarlo a caso.</p></div>
+    </div>
+  </section>
 
-    <section class="slide">
-      <div class="eyebrow">Percorso</div>
-      <h2 class="display">Pianifica, non solo naviga</h2>
-      <p class="lede">GoRoad calcola il percorso e mostra le aree di servizio entro 120&nbsp;km dal tragitto, con pedaggi stimati e autovelox segnalati.</p>
-      <div class="route-row">
-        <span class="route-btn primary">↗ Naviga</span>
-        <span class="route-btn">€ Traffico e spese</span>
-        <span class="route-btn">⨯ Cancella percorso</span>
-      </div>
-    </section>
+  <section class="slide">
+    <div class="eyebrow">Copertura</div>
+    <h2 class="display">Un'unica app, nove paesi</h2>
+    <p class="lede">Cambia paese e i risultati — pedaggi compresi — si aggiornano da soli.</p>
+    <div class="countries">
+      <div class="flag-wrap"><div class="flag vert"><span class="it-1"></span><span class="it-2"></span><span class="it-3"></span></div><span class="flag-label">IT</span></div>
+      <div class="flag-wrap"><div class="flag horiz"><span class="si-1"></span><span class="si-2"></span><span class="si-3"></span></div><span class="flag-label">SI</span></div>
+      <div class="flag-wrap"><div class="flag horiz"><span class="at-1"></span><span class="at-2"></span><span class="at-3"></span></div><span class="flag-label">AT</span></div>
+      <div class="flag-wrap"><div class="flag horiz"><span class="de-1"></span><span class="de-2"></span><span class="de-3"></span></div><span class="flag-label">DE</span></div>
+      <div class="flag-wrap"><div class="flag vert"><span class="fr-1"></span><span class="fr-2"></span><span class="fr-3"></span></div><span class="flag-label">FR</span></div>
+      <div class="flag-wrap"><div class="flag horiz"><span class="es-1"></span><span class="es-2"></span><span class="es-3"></span></div><span class="flag-label">ES</span></div>
+      <div class="flag-wrap"><div class="flag horiz"><span class="hr-1"></span><span class="hr-2"></span><span class="hr-3"></span></div><span class="flag-label">HR</span></div>
+      <div class="flag-wrap"><div class="flag horiz"><span class="pl-1"></span><span class="pl-2"></span></div><span class="flag-label">PL</span></div>
+      <div class="flag-wrap"><div class="flag vert"><span class="ro-1"></span><span class="ro-2"></span><span class="ro-3"></span></div><span class="flag-label">RO</span></div>
+    </div>
+  </section>
 
-    <section class="slide">
-      <div class="eyebrow">Costi</div>
-      <h2 class="display">Ogni viaggio, messo a confronto</h2>
-      <p class="lede">Distanza, tempo, traffico e autovelox segnalati. Pedaggio stimato per categoria di veicolo — regola consumi e prezzo carburante per confrontare camion e auto.</p>
-      <div class="tolls">
-        <div class="toll-row"><span class="label">Auto</span><span class="bar-track"><span class="bar-fill" style="width:34%"></span></span><span class="val">€18</span></div>
-        <div class="toll-row"><span class="label">Camion 2 assi</span><span class="bar-track"><span class="bar-fill" style="width:58%"></span></span><span class="val">€31</span></div>
-        <div class="toll-row"><span class="label">Camion 3 assi</span><span class="bar-track"><span class="bar-fill" style="width:76%"></span></span><span class="val">€41</span></div>
-        <div class="toll-row"><span class="label">Camion 4+ assi</span><span class="bar-track"><span class="bar-fill" style="width:100%"></span></span><span class="val">€54</span></div>
-      </div>
-    </section>
+  <section class="slide title-slide">
+    <div class="spacer"></div>
+    <h1 class="display" style="font-size:clamp(40px,7vw,84px)">GoRoad</h1>
+    <div class="tagline">La strada vista da chi la vive.</div>
+    <div class="spacer"></div>
+  </section>
 
-    <section class="slide">
-      <div class="eyebrow">Scheda del luogo</div>
-      <h2 class="display">Ogni dettaglio, verificato o dichiarato tale</h2>
-      <p class="lede">Posti camion, carburante, pagamenti, Wi-Fi, docce, ristorante, sicurezza. Quando un dato non è confermato da nessun autista, GoRoad lo segnala così:</p>
-      <div class="grid cols-4">
-        <div class="card"><h3>Posti camion</h3><p>Da verificare</p></div>
-        <div class="card"><h3>UTA</h3><p>Da verificare</p></div>
-        <div class="card"><h3>Visa / Mastercard</h3><p>Accettate</p></div>
-        <div class="card"><h3>Wi-Fi</h3><p>Disponibile</p></div>
-      </div>
-      <span class="badge-ok"></span>
-    </section>
-
-    <section class="slide">
-      <div class="eyebrow">Community</div>
-      <h2 class="display">Recensioni scritte da chi guida</h2>
-      <p class="lede">Basta un iPhone con iCloud e un nickname: il tuo Apple ID non è mai mostrato agli altri utenti.</p>
-      <div class="grid cols-3">
-        <div class="card"><h3>Cosa si valuta</h3><p>Posti camion, docce, ristorante, sicurezza, tranquillità, prezzo diesel.</p></div>
-        <div class="card"><h3>Fino a 3 foto</h3><p>La prima diventa copertina dopo l'approvazione; le altre restano nel tuo album.</p></div>
-        <div class="card"><h3>Controllo automatico</h3><p>Ogni foto è verificata sul dispositivo prima di essere salvata o pubblicata.</p></div>
-      </div>
-    </section>
-
-    <section class="slide">
-      <div class="eyebrow">Affidabilità</div>
-      <h2 class="display">Più fonti, nessuna finzione</h2>
-      <div class="sources">
-        <div class="source-row"><span class="name">Apple Maps / OSM</span><span class="what">Luoghi, indicazioni stradali, avvisi di percorso</span></div>
-        <div class="source-row"><span class="name">MIMIT</span><span class="what">Prezzi carburante ufficiali — solo Italia</span></div>
-        <div class="source-row"><span class="name">TomTom Traffic</span><span class="what">Incidenti e code in tempo reale, dove disponibile</span></div>
-        <div class="source-row"><span class="name">Community GoRoad</span><span class="what">Recensioni, foto e segnalazioni degli autisti</span></div>
-      </div>
-      <p class="lede" style="margin-top:14px">Quando un dato manca, GoRoad lo dice onestamente. La segnaletica stradale reale ha sempre la priorità.</p>
-    </section>
-
-    <section class="slide title-slide">
-      <div class="spacer"></div>
-      <h1 class="display" style="font-size:clamp(40px,7vw,84px)">GoRoad</h1>
-      <div class="tagline">La strada vista da chi la vive.</div>
-      <div class="spacer"></div>
-      <div class="countries">
-        <span class="chip-flag home">IT</span>
-        <span class="chip-flag">SI</span>
-        <span class="chip-flag">AT</span>
-        <span class="chip-flag">DE</span>
-        <span class="chip-flag">FR</span>
-        <span class="chip-flag">ES</span>
-        <span class="chip-flag">HR</span>
-        <span class="chip-flag">PL</span>
-        <span class="chip-flag">RO</span>
-      </div>
-    </section>
-
-  </div>
-
-  <div class="controls">
-    <button class="navbtn" id="prev" aria-label="Slide precedente">← Prev</button>
-    <div class="mile" id="mile">KM 01/11</div>
-    <div class="dots" id="dots"></div>
-    <button class="navbtn" id="next" aria-label="Slide successiva">Next →</button>
-  </div>
-  <div class="hint">Frecce ← → o clic sui pallini per navigare. Ogni pannello è in formato 16:9, pronto per essere catturato ed esportato in video.</div>
 </div>
-
-<script>
-(function(){
-  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
-  var dotsWrap = document.getElementById('dots');
-  var mile = document.getElementById('mile');
-  var i = 0;
-
-  slides.forEach(function(_, idx){
-    var b = document.createElement('button');
-    b.className = 'dot' + (idx===0 ? ' on' : '');
-    b.setAttribute('aria-label', 'Vai alla slide ' + (idx+1));
-    b.addEventListener('click', function(){ go(idx); });
-    dotsWrap.appendChild(b);
-  });
-  var dots = Array.prototype.slice.call(dotsWrap.children);
-
-  function pad(n){ return (n<10?'0':'')+n; }
-
-  function go(n){
-    slides[i].classList.remove('active');
-    dots[i].classList.remove('on');
-    i = (n + slides.length) % slides.length;
-    slides[i].classList.add('active');
-    dots[i].classList.add('on');
-    mile.textContent = 'KM ' + pad(i+1) + '/' + slides.length;
-  }
-
-  document.getElementById('prev').addEventListener('click', function(){ go(i-1); });
-  document.getElementById('next').addEventListener('click', function(){ go(i+1); });
-  document.addEventListener('keydown', function(e){
-    if(e.key==='ArrowRight'){ go(i+1); }
-    if(e.key==='ArrowLeft'){ go(i-1); }
-  });
-  mile.textContent = 'KM ' + pad(1) + '/' + slides.length;
-})();
-</script>
