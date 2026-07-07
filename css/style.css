@@ -1,0 +1,122 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  margin: 0;
+  background: #f4f2ee;
+  color: #2b2b2b;
+}
+
+header {
+  background: #2c3e50;
+  color: #fff;
+  padding: 1.5rem 1rem;
+  text-align: center;
+}
+
+header .sottotitolo {
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+  color: #cfd8e3;
+}
+
+main {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem;
+}
+
+.form-sezione, .eventi-sezione {
+  background: #fff;
+  border-radius: 8px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+label {
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+input, textarea {
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 1rem;
+  width: 100%;
+}
+
+.form-azioni {
+  display: flex;
+  gap: 0.5rem;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 4px;
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+  background: #2c3e50;
+  color: #fff;
+}
+
+#btn-annulla {
+  background: #888;
+}
+
+.evento-card {
+  display: flex;
+  gap: 1rem;
+  border-bottom: 1px solid #eee;
+  padding: 1rem 0;
+}
+
+.evento-card:last-child {
+  border-bottom: none;
+}
+
+.evento-card img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.evento-info h3 {
+  margin: 0 0 0.25rem;
+}
+
+.evento-data, .evento-luogo {
+  margin: 0.15rem 0;
+  color: #555;
+  font-size: 0.9rem;
+}
+
+.evento-descrizione {
+  margin: 0.5rem 0;
+}
+
+.evento-azioni {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.evento-azioni button[data-azione="elimina"] {
+  background: #b03a2e;
+}
+
+.vuoto {
+  color: #777;
+  font-style: italic;
+}
